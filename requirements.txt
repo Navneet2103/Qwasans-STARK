@@ -1,0 +1,9 @@
+flask
+gunicorn
+pandas
+numpy
+humanize
+faiss-cpu
+sentence-transformers
+google-generativeai
+openpyxl

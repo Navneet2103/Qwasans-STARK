@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STARK - Your Always-on Growth analyst</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='qwasans logo.png') }}">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1463ff 0%, #050620 90%);
+      min-height: 100vh; color:#333;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1400px; margin: 0 auto; padding: 20px;
+      height: 100vh; display:flex; flex-direction:column;
+    }
+    .header {
+      background: rgba(255,255,255,0.95); padding:20px; border-radius:15px;
+      margin-bottom:20px; box-shadow: 0 8px 32px rgba(31,38,135,0.37); backdrop-filter: blur(4px);
+      /* --- MODIFIED: Added flexbox for alignment --- */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px; /* Space between title and logo */
+    }
+    .header h1 {
+      text-align:center; margin-bottom:0; /* Removed margin-bottom */ font-size:2.0em;
+      background: linear-gradient(45deg, #1463ff 0%, #050620 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    /* --- NEW: Style for the logo in the header --- */
+    .title-logo {
+        height: 50px; /* Adjust height as needed */
+        width: auto;
+    }
+    .main-content { display:flex; gap:20px; flex:1 1 auto; min-height:0; max-width:100%; }
+    .left-panel, .right-panel { background: rgba(255,255,255,0.95); border-radius:15px; padding:20px; box-shadow: 0 8px 32px rgba(31,38,135,0.37); backdrop-filter: blur(4px); display:flex; flex-direction:column; min-height:0; min-width:0; flex:1 1 0; max-width:100%; }
+    .left-panel { flex: 1.2 1 0; }
+    .right-panel { flex:1; }
+    .panel-title {
+      margin-bottom:12px; font-size:1.2em; font-weight:600; text-align:center;
+      background: linear-gradient(45deg, #1463ff 0%, #050620 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .stats-grid {
+      display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+      gap:12px; margin-bottom:12px;
+    }
+    .stat-card { background: linear-gradient(45deg, #1463ff 0%, #050620 100%); color:#fff; padding:12px; border-radius:10px; text-align:center; }
+    .stat-card h3 { font-size:1.4em; margin-bottom:5px; }
+    .stat-card p { font-size:0.8em; opacity:0.9; }
+    .data-table { flex:1; overflow:hidden; border:1px solid #ddd; border-radius:8px; min-height:0; max-width:100%; }
+    .table-container { height:auto; max-height:60vh; overflow:auto; background:#fafafa; max-width:100%; }
+    table { border-collapse:collapse; width: max-content; min-width: 100%; }
+    th, td { padding:10px 8px; text-align:left; border-bottom:1px solid #eee; font-size:0.8em; }
+    th { background:#f8f9fa; font-weight:600; position:sticky; top:0; z-index:1; }
+    tr:hover { background:#f8f9fa; }
+    .data-table td, .data-table th { white-space: nowrap; }
+    .chat-container { flex:1; display:flex; flex-direction:column; min-height:0; }
+    .demo-questions { margin-bottom:10px; }
+    .demo-questions h4 { margin-bottom:8px; font-size:1em; }
+    .questions-grid { display:grid; grid-template-columns:1fr; gap:6px; margin-bottom:10px; }
+    .demo-question {
+      padding:8px 12px; background: linear-gradient(45deg, #1463ff 0%, #050620 100%);
+      color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:0.8em; text-align:left;
+      transition: transform .2s ease;
+    }
+    .demo-question:hover { transform: translateX(5px); }
+    .chat-messages {
+      flex:1; overflow-y:auto; border:1px solid #ddd; border-radius:8px; padding:15px; margin-bottom:10px; background:#fafafa; min-height:200px;
+    }
+    .message { margin-bottom:12px; padding:12px; border-radius:8px; max-width:85%; word-wrap:break-word; }
+    .message.user { background: linear-gradient(45deg, #1463ff 0%, #050620 60%); color:#fff; margin-left:auto; text-align:right; }
+    .message.bot { background:#e9ecef; color:#333; margin-right:auto; }
+    .message.bot p { margin: 0 0 6px 0; line-height: 1.35; }
+    .message.bot ul, .message.bot ol { margin: 6px 0 6px 18px; }
+    .message.bot li { margin: 3px 0; }
+    .chat-input-container { display:flex; gap:10px; }
+    .chat-input { flex:1; padding:12px; border:2px solid #ddd; border-radius:8px; font-size:14px; }
+    .chat-input:focus { outline:none; border-color:#1463ff; }
+    .info { background:#d1ecf1; color:#0c5460; padding:8px 12px; border-radius:5px; border-left:4px solid #17a2b8; margin-bottom:10px; }
+    .error { background:#f8d7da; color:#721c24; padding:8px 12px; border-radius:5px; border-left:4px solid #dc3545; margin-bottom:10px; }
+    @media (max-width: 768px) { .main-content { display:flex; gap:20px; flex:1 1 auto; min-height:0; max-width:100%; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>STARK - Your Always-on Growth analyst</h1>
+      <img src="{{ url_for('static', filename='qwasans logo.png') }}" alt="Qwasans Logo" class="title-logo">
+    </div>
+
+    <div class="main-content">
+      <div class="left-panel">
+        <h2 class="panel-title">📊 Sales Data Preview</h2>
+        <div id="statsGrid" class="stats-grid"></div>
+
+        <div class="data-table">
+          <div id="dataPreview" class="table-container">
+            </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <h2 class="panel-title">💬 AI Assistant</h2>
+        <div class="chat-container">
+          <div class="demo-questions">
+            <h4>💡 Demo Questions:</h4>
+            <div id="demoQuestions" class="questions-grid"></div>
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <div class="info">Type a question about your pipeline. Examples are shown above.</div>
+          </div>
+
+          <div class="chat-input-container">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask me about your sales pipeline..." />
+            <button id="sendBtn" class="demo-question" style="text-align:center;">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Load preview and demo questions on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDataPreview();
+      loadDemoQuestions();
+    });
+
+    function toMillions(n) {
+      if (!isFinite(n)) return n;
+      return (n/1000000).toFixed(1) + 'M';
+    }
+
+    async function loadDataPreview() {
+      const container = document.getElementById('dataPreview');
+      const statsGrid = document.getElementById('statsGrid');
+      container.innerHTML = '<div class="info">Loading data…</div>';
+      try {
+        const res = await fetch('/get_data');
+        const data = await res.json();
+        if (data.error) {
+          container.innerHTML = `<div class="error">${data.error}</div>`;
+          return;
+        }
+        // Stats (millions)
+        statsGrid.innerHTML = `
+          <div class="stat-card"><h3>${data.stats.total_leads}</h3><p>Total Leads</p></div>
+          <div class="stat-card"><h3>${data.stats.hot_leads}</h3><p>Hot Leads</p></div>
+          <div class="stat-card"><h3>₹${toMillions(data.stats.total_value)}</h3><p>Pipeline Value</p></div>
+          <div class="stat-card"><h3>${data.stats.conversion_rate.toFixed(1)}%</h3><p>Conversion</p></div>
+        `;
+        // Table: show ALL columns with horizontal+vertical scroll
+        let html = '<table><thead><tr>';
+        (data.columns || []).forEach(col => { html += `<th>${col}</th>`; });
+        html += '</tr></thead><tbody>';
+        (data.data || []).forEach(row => {
+          html += '<tr>';
+          (data.columns || []).forEach(col => { html += `<td>${row[col] ?? ''}</td>`; });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      } catch (e) {
+        container.innerHTML = `<div class="error">Error loading data: ${e.message}</div>`;
+      }
+    }
+
+    async function loadDemoQuestions() {
+      try {
+        const res = await fetch('/demo_questions');
+        const data = await res.json();
+        const cont = document.getElementById('demoQuestions');
+        cont.innerHTML = '';
+        (data.questions || []).forEach(q => {
+          const btn = document.createElement('button');
+          btn.className = 'demo-question';
+          btn.textContent = q;
+          btn.addEventListener('click', () => {
+            document.getElementById('chatInput').value = q;
+            sendMessage();
+          });
+          cont.appendChild(btn);
+        });
+      } catch(e) {
+        console.error(e);
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      addMessage(msg, 'user'); input.value='';
+
+      const loading = document.createElement('div');
+      loading.className = 'message bot';
+      loading.innerHTML = 'Analyzing your sales data…';
+      document.getElementById('chatMessages').appendChild(loading);
+      loading.scrollIntoView();
+
+      try {
+        const res = await fetch('/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg}) });
+        const data = await res.json();
+        loading.remove();
+        if (data.success) {
+          addMessage(data.response || '(no response)', 'bot', true);
+        } else {
+          addMessage(`❌ ${data.error}`, 'bot', true);
+        }
+      } catch(e) {
+        loading.remove();
+        addMessage(`❌ Network error: ${e.message}`, 'bot', true);
+      }
+    }
+
+    function addMessage(text, who, isHTML=false) {
+      const div = document.createElement('div');
+      div.className = `message ${who}`;
+      if (who === 'bot') {
+        div.innerHTML = text; // render bot HTML
+      } else {
+        div.textContent = text;
+      }
+      const chat = document.getElementById('chatMessages');
+      chat.appendChild(div);
+      div.scrollIntoView();
+    }
+
+    document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    document.getElementById('chatInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+  </script>
+</body>
+</html>
